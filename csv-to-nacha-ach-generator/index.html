@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSV to NACHA ACH (.ach) File Generator Offline - NACHASheet Local</title>
+  <meta name="description" content="Convert payroll (PPD) and vendor (CCD/WEB) spreadsheets from CSV to strict 94-character NACHA ACH files locally in browser RAM with zero silent truncation and automatic blocking-factor padding.">
+  <link rel="canonical" href="https://nacha.deepfundai.com/csv-to-nacha-ach-generator/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23059669'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='11' font-weight='bold' fill='%23fff'%3EACH%3C/text%3E%3C/svg%3E">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <link rel="stylesheet" href="/styles-base.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark">ACH</span><span>NACHASheet Local</span></a>
+      <div class="topbar-actions">
+        <span class="pill pill-ok pill-desktop">100% Local RAM &middot; Zero Upload</span>
+        <a class="btn btn-primary" href="/?tab=generate">Open Generator</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap seo-article">
+    <div class="card">
+      <h1>CSV to 94-Character NACHA ACH (.ach) Generator</h1>
+      <p>Stop paying recurring monthly fees for cloud ACH file converters that require uploading employee bank accounts to third-party servers. NACHASheet Local builds strict 94-character PPD, CCD, WEB, CTX, and TEL <code>.ach</code> files directly in your browser's memory with zero outbound network requests.</p>
+      <div class="seo-cta">
+        <a class="btn btn-primary" href="/?tab=generate">Open CSV to .ach Generator</a>
+        <a class="btn" href="/nacha-file-validator/">Audit an Existing .ach File</a>
+      </div>
+
+      <h2>Required CSV Columns &amp; Zero-Silent-Truncation Policy</h2>
+      <ul>
+        <li><code>tx_code</code>: Strict NACHA transaction code (<code>22, 23, 27, 28, 32, 33, 37, 38</code>). Invalid codes or service-class conflicts are blocked immediately.</li>
+        <li><code>routing_number</code>: 9-digit US ABA routing number verified via Mod-10 checksum.</li>
+        <li><code>account_number</code>: Receiving DFI account number (1-17 printable ASCII chars). Overlong fields are rejected instead of silently sliced.</li>
+        <li><code>amount</code>: Plain USD decimal with up to 2 decimal places (e.g., <code>2850.40</code> or <code>0.00</code> for prenotes). No <code>$</code> signs, commas, or silent coercion to zero.</li>
+        <li><code>individual_name</code>: Receiver name (1-22 printable ASCII chars for PPD/CCD/WEB/TEL; strict 1-16 chars for <code>CTX</code>, where pos 55-58 holds the 4-digit Addenda count and pos 75-76 is reserved spaces); optional <code>individual_id</code> (max 15 chars) and <code>addenda_info</code> (max 80 chars, auto-paired with Type 7 Addenda).</li>
+        <li><strong>SEC-Specific Compliance</strong>: Selecting <code>WEB</code> unlocks the required Record 6 Payment Type Code selector (<code>S</code> Single-Entry or <code>R</code> Recurring at pos 77, space at pos 78); selecting <code>CTX</code> enforces the 4-digit Addenda count (pos 55-58), 16-char company name (pos 59-74), and 2 reserved spaces (pos 75-76).</li>
+      </ul>
+
+      <h2>Built-In Stale Output Guard &amp; One-Click Audit Round-Trip</h2>
+      <p>Whenever you edit any File Header field, Effective Date, SEC code, or CSV row after generating a batch, NACHASheet Local immediately clears and locks the download buttons until you re-generate, preventing stale files from accidentally reaching your bank portal.</p>
+
+      <div class="disclaimer-box">
+        <strong>Independent Utility Notice:</strong> NACHASheet Local is a local formatting and pre-check tool - <strong>NOT a bank and NOT an ODFI transmitter</strong>. You upload the resulting <code>.ach</code> file directly to your bank's treasury portal and confirm test/prenote compliance with your ODFI.
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="/">Workbench Home</a>
+        <a href="/nacha-file-validator/">NACHA File Validator</a>
+        <a href="/csv-to-nacha-ach-generator/">CSV to NACHA Generator</a>
+        <a href="/aba-routing-number-checksum/">ABA Mod-10 Checksum</a>
+        <a href="/nacha-entry-hash-calculator/">Entry Hash Calculator</a>
+      </div>
+      <div>NACHASheet Local (nacha.deepfundai.com) &middot; Support: support@deepfundai.com &middot; 100% Local RAM, 0 Cookies.</div>
+    </div>
+  </footer>
+</body>
+</html>

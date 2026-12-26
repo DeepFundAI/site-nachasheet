@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NACHASheet Local - Offline 94-Char NACHA ACH Validator, CSV to .ach Generator &amp; Summary PDF</title>
+  <meta name="description" content="Validate 94-character NACHA ACH files (Record 1/5/6/7/8/9), check ABA Mod-10 routing &amp; BigInt Entry Hash, convert CSV to .ach, export formula-safe CSV &amp; US Letter reconciliation PDF 100% locally in browser RAM.">
+  <link rel="canonical" href="https://nacha.deepfundai.com/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23059669'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='11' font-weight='bold' fill='%23fff'%3EACH%3C/text%3E%3C/svg%3E">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <link rel="stylesheet" href="/styles-base.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">ACH</span>
+        <span>NACHASheet <span class="brand-sub">Local</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="pill pill-ok pill-desktop">100% Local RAM &middot; Zero Upload</span>
+        <button id="topClearRamBtn" type="button" class="btn-danger">Clear RAM</button>
+        <button id="openPricingBtn" type="button" class="btn-ghost">Pricing</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>94-Character NACHA ACH Validator, CSV Generator &amp; Reconciliation PDF</h1>
+        <p>Pre-flight audit US payroll (PPD), vendor (CCD/CTX), and WEB/TEL ACH files entirely in browser memory (CSP <code>connect-src 'none'</code>). Verify ABA Mod-10 routing, BigInt Entry Hash, and 10-line blocking factor before ODFI upload.</p>
+      </div>
+      <div class="pill pill-warn">NOT a Bank / ODFI Transmitter</div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="NACHASheet Workbench">
+      <button id="tabBtn-audit" class="tab-btn active" type="button" role="tab" aria-selected="true">1. Audit &amp; CSV</button>
+      <button id="tabBtn-generate" class="tab-btn" type="button" role="tab" aria-selected="false">2. CSV to .ach</button>
+      <button id="tabBtn-preview" class="tab-btn" type="button" role="tab" aria-selected="false">3. Mask &amp; RAM</button>
+    </nav>
+
+    <!-- TAB 1: AUDIT & REVERSE CSV -->
+    <section id="tabPanel-audit" role="tabpanel" aria-labelledby="tabBtn-audit">
+      <div class="card">
+        <div class="card-head">
+          <h2>Load or Paste 94-Character NACHA ACH File</h2>
+          <div class="toolbar">
+            <label class="btn file-label" for="auditFileInput">Open .ach / .txt</label>
+            <input id="auditFileInput" class="sr-only" type="file" accept=".ach,.txt,.nacha,text/plain">
+            <button id="loadValidSampleBtn" type="button">Valid Sample</button>
+            <button id="loadBrokenSampleBtn" type="button" class="btn-danger">Broken Sample</button>
+            <button id="runAuditBtn" type="button" class="btn-primary">Run Audit</button>
+          </div>
+        </div>
+        <textarea id="auditRawInput" class="code-box" spellcheck="false" aria-label="Raw 94-character NACHA ACH file text" placeholder="Paste 94-character NACHA ACH lines (Record Types 1, 5, 6, 7, 8, 9)..."></textarea>
+        <div class="toolbar mt-12">
+          <button id="exportReverseCsvBtn" type="button">Export Safe Excel CSV (BOM)</button>
+          <button id="exportAuditPdfBtn" type="button" class="btn-primary">Download Summary PDF</button>
+        </div>
+      </div>
+
+      <div id="auditStatusBanner" class="notice" role="status">Loading synthetic sample...</div>
+      <div id="auditKpiGrid" class="kpi-grid"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>94-Character Slice Inspector</h3>
+          <span class="field-hint">Click any diagnostic row below to jump to its exact line and column slice.</span>
+        </div>
+        <div id="auditRawStrip" class="raw-strip"></div>
+        <div class="table-wrap">
+          <table class="stack-mobile">
+            <thead>
+              <tr><th>Severity</th><th>Code</th><th>Line : Col</th><th>Field</th><th>Diagnostic</th></tr>
+            </thead>
+            <tbody id="auditIssuesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Batch Mathematical Controls (Type 5 / Type 8)</h3></div>
+        <div class="table-wrap">
+          <table class="stack-mobile">
+            <thead>
+              <tr><th>Batch #</th><th>SEC / Class</th><th class="num">Entries+Addenda</th><th>Computed Hash</th><th class="num">Total Credits</th><th class="num">Total Debits</th></tr>
+            </thead>
+            <tbody id="auditBatchesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CSV TO 94-CHAR .ACH GENERATOR -->
+    <section id="tabPanel-generate" role="tabpanel" aria-labelledby="tabBtn-generate" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>File Header (Type 1) &amp; Batch Header (Type 5) Parameters</h2>
+          <div class="toolbar">
+            <label class="btn file-label" for="genCsvFile">Import CSV</label>
+            <input id="genCsvFile" class="sr-only" type="file" accept=".csv,text/csv,text/plain">
+            <button id="loadSampleCsvBtn" type="button">Load Sample CSV</button>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label for="genDestRouting">Immediate Dest ABA (9-digit)</label><input id="genDestRouting" type="text" autocomplete="off"></div>
+          <div class="field"><label for="genOriginId">Immediate Origin (EIN/ABA)</label><input id="genOriginId" type="text" autocomplete="off"></div>
+          <div class="field"><label for="genDestName">Immediate Dest Name (&le;23)</label><input id="genDestName" type="text" autocomplete="off"></div>
+          <div class="field"><label for="genOriginName">Immediate Origin Name (&le;23)</label><input id="genOriginName" type="text" autocomplete="off"></div>
+          <div class="field"><label for="genCompanyName">Company Name (&le;16)</label><input id="genCompanyName" type="text" autocomplete="off"></div>
+          <div class="field"><label for="genCompanyId">Company ID (&le;10)</label><input id="genCompanyId" type="text" autocomplete="off"></div>
+          <div class="field"><label for="genOdfiId">Originating DFI (8-digit)</label><input id="genOdfiId" type="text" autocomplete="off"></div>
+          <div class="field"><label for="genSecCode">SEC Code</label><select id="genSecCode"><option value="PPD">PPD - Payroll / Consumer</option><option value="CCD">CCD - B2B Corporate</option><option value="WEB">WEB - Internet</option><option value="CTX">CTX - Corporate Trade</option><option value="TEL">TEL - Telephone</option></select></div>
+          <div class="field" id="genWebPaymentTypeField" hidden><label for="genWebPaymentType">WEB Payment Type (pos 77)</label><select id="genWebPaymentType" disabled><option value="S">S - Single-Entry</option><option value="R">R - Recurring</option></select></div>
+          <div class="field"><label for="genServiceClass">Service Class</label><select id="genServiceClass"><option value="200">200 - Mixed CR &amp; DR</option><option value="220">220 - Credits Only</option><option value="225">225 - Debits Only</option></select></div>
+          <div class="field"><label for="genEntryDesc">Entry Description (&le;10)</label><input id="genEntryDesc" type="text" autocomplete="off"></div>
+          <div class="field"><label for="genEffectiveDate">Effective Date (YYYY-MM-DD)</label><input id="genEffectiveDate" type="text" autocomplete="off" placeholder="2026-12-30"></div>
+          <div class="field"><label for="genFileIdMod">File ID Modifier (A-Z/0-9)</label><input id="genFileIdMod" type="text" autocomplete="off"></div>
+          <div class="field"><label for="genLineEnding">Line Ending</label><select id="genLineEnding"><option value="CRLF">CRLF (\r\n Standard)</option><option value="LF">LF (\n Unix)</option></select></div>
+        </div>
+        <div class="field mt-12">
+          <label for="genCsvText">Payment Entries CSV (tx_code, routing_number, account_number, amount, individual_id, individual_name, addenda_info)</label>
+          <textarea id="genCsvText" class="code-box" spellcheck="false"></textarea>
+        </div>
+        <div class="toolbar mt-12">
+          <button id="generateAchBtn" type="button" class="btn-primary">Generate 94-Char .ach</button>
+          <button id="downloadAchBtn" type="button" disabled>Download .ach</button>
+          <button id="downloadGenPdfBtn" type="button" disabled>Download Summary PDF</button>
+          <button id="verifyInAuditBtn" type="button" disabled>Verify in Tab 1 Audit</button>
+        </div>
+      </div>
+      <div id="genStatusBanner" class="notice" role="status">Edit parameters or CSV above, then click "Generate 94-Char .ach".</div>
+      <div class="card">
+        <div class="card-head"><h3>Generated 94-Character NACHA Output (Read-Only)</h3></div>
+        <textarea id="genOutputPreview" class="code-box" readonly aria-label="Generated 94-character NACHA ACH output"></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 3: MASKED PREVIEW & CLEAR RAM -->
+    <section id="tabPanel-preview" role="tabpanel" aria-labelledby="tabBtn-preview" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>Masked Account Preview &amp; Instant RAM Wipe</h2>
+          <div class="toolbar">
+            <button id="toggleMaskBtn" type="button">Show Unmasked Account Numbers</button>
+            <button id="clearRamBtn" type="button" class="btn-danger">Clear RAM (Wipe All Inputs)</button>
+          </div>
+        </div>
+        <div id="previewStatusBanner" class="notice" role="status">Accounts are masked by default.</div>
+        <div class="table-wrap">
+          <table class="stack-mobile">
+            <thead>
+              <tr><th>Line / Trace</th><th>Tx Code</th><th>ABA Routing</th><th>Account #</th><th>Receiver</th><th class="num">Amount</th><th>Addenda (Type 7)</th></tr>
+            </thead>
+            <tbody id="previewEntriesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="/nacha-file-validator/">NACHA File Validator</a>
+        <a href="/csv-to-nacha-ach-generator/">CSV to .ach Generator</a>
+        <a href="/aba-routing-number-checksum/">ABA Mod-10 Checksum</a>
+        <a href="/nacha-entry-hash-calculator/">Entry Hash Calculator</a>
+      </div>
+      <div>NACHASheet Local (nacha.deepfundai.com) &middot; 100% Browser-Local RAM (CSP <code>connect-src 'none'</code>, 0 Cookies, 0 localStorage) &middot; <strong>NOT a bank or ODFI transmitter</strong> &middot; Support: support@deepfundai.com</div>
+    </div>
+  </footer>
+
+  <div id="pricingModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pricingModalTitle" hidden>
+    <div class="modal-card">
+      <div class="card-head">
+        <h3 id="pricingModalTitle">NACHASheet Local - Pricing &amp; Local Privacy Policy</h3>
+        <button id="closePricingBtn" type="button" aria-label="Close pricing dialog">Close (Esc)</button>
+      </div>
+      <div id="pricingModalBody"></div>
+    </div>
+  </div>
+
+  <script src="/checkout-config.js"></script>
+  <script type="module" src="/src/app.mjs"></script>
+</body>
+</html>

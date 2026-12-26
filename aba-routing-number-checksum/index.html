@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ABA Routing Number Mod-10 Checksum Guide &amp; Offline Validator - NACHASheet Local</title>
+  <meta name="description" content="Learn the exact US 9-digit ABA routing transit number Mod-10 checksum formula 3*(d0+d3+d6)+7*(d1+d4+d7)+(d2+d5+d8) mod 10 = 0 and verify entire NACHA ACH batches offline in browser RAM.">
+  <link rel="canonical" href="https://nacha.deepfundai.com/aba-routing-number-checksum/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23059669'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='11' font-weight='bold' fill='%23fff'%3EACH%3C/text%3E%3C/svg%3E">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <link rel="stylesheet" href="/styles-base.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark">ACH</span><span>NACHASheet Local</span></a>
+      <div class="topbar-actions">
+        <span class="pill pill-ok pill-desktop">100% Local RAM &middot; Zero Upload</span>
+        <a class="btn btn-primary" href="/?tab=audit">Verify Batch Now</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap seo-article">
+    <div class="card">
+      <h1>US ABA Routing Number Mod-10 Checksum Formula</h1>
+      <p>Every 9-digit US ABA routing number in a NACHA ACH File Header (Record 1, columns 5-13) and Entry Detail (Record 6, columns 4-12) consists of an 8-digit Receiving DFI Identification plus a 1-digit Mod-10 check digit. A single mistyped digit causes immediate ODFI rejection or an ACH return (R03/R04).</p>
+      <div class="seo-cta">
+        <a class="btn btn-primary" href="/?tab=audit">Audit ABA Routing in Your .ach File</a>
+        <a class="btn" href="/nacha-entry-hash-calculator/">Entry Hash (Last-10) Guide</a>
+      </div>
+
+      <h2>Exact ABA Mod-10 Weighted Formula</h2>
+      <p>Given the 9 digits <code>d0 d1 d2 d3 d4 d5 d6 d7 d8</code> (where <code>d8</code> is the check digit in column 12 of Record Type 6):</p>
+      <pre class="raw-strip">(3 * (d0 + d3 + d6) + 7 * (d1 + d4 + d7) + (d2 + d5 + d8)) % 10 === 0</pre>
+      <ul>
+        <li><strong>Valid synthetic example (<code>021000021</code>)</strong>: <code>3*(0+0+0) + 7*(2+0+2) + (1+0+1) = 0 + 28 + 2 = 30</code>; <code>30 % 10 === 0</code> (PASS).</li>
+        <li><strong>Invalid check digit (<code>021000029</code>)</strong>: Sum equals <code>38</code>; <code>38 % 10 === 8 !== 0</code> (BLOCKED with expected check digit <code>1</code>).</li>
+        <li><strong>All-zero guard</strong>: <code>000000000</code> passes raw modulo math but is explicitly rejected by NACHASheet Local as an invalid routing number.</li>
+      </ul>
+
+      <h2>Why Validate Locally Before Bank Upload?</h2>
+      <p>Uploading payroll or vendor CSV files to online routing lookup APIs exposes employee bank details to third-party servers. NACHASheet Local verifies every ABA routing number in your entire ACH file inside browser RAM under strict <code>connect-src 'none'</code> isolation.</p>
+
+      <div class="disclaimer-box">
+        <strong>Independent Utility Notice:</strong> NACHASheet Local checks mathematical ABA Mod-10 validity locally in browser RAM. It is <strong>NOT a bank, NOT an ODFI transmitter</strong>, and does not query the live FedACH directory. Always confirm new accounts via your bank's prenote workflow.
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="/">Workbench Home</a>
+        <a href="/nacha-file-validator/">NACHA File Validator</a>
+        <a href="/csv-to-nacha-ach-generator/">CSV to NACHA Generator</a>
+        <a href="/aba-routing-number-checksum/">ABA Mod-10 Checksum</a>
+        <a href="/nacha-entry-hash-calculator/">Entry Hash Calculator</a>
+      </div>
+      <div>NACHASheet Local (nacha.deepfundai.com) &middot; Support: support@deepfundai.com &middot; 100% Local RAM, 0 Cookies.</div>
+    </div>
+  </footer>
+</body>
+</html>

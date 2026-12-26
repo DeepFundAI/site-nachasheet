@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NACHA Entry Hash Calculator (BigInt Last-10 Digits) &amp; Blocking Factor - NACHASheet Local</title>
+  <meta name="description" content="Understand how NACHA Batch Control (Type 8) and File Control (Type 9) Entry Hash sums 8-digit Receiving DFI numbers modulo 10^10 and how 10-line 94-'9' blocking factor padding works.">
+  <link rel="canonical" href="https://nacha.deepfundai.com/nacha-entry-hash-calculator/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23059669'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='11' font-weight='bold' fill='%23fff'%3EACH%3C/text%3E%3C/svg%3E">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <link rel="stylesheet" href="/styles-base.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark">ACH</span><span>NACHASheet Local</span></a>
+      <div class="topbar-actions">
+        <span class="pill pill-ok pill-desktop">100% Local RAM &middot; Zero Upload</span>
+        <a class="btn btn-primary" href="/?tab=audit">Calculate Hash Offline</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap seo-article">
+    <div class="card">
+      <h1>NACHA ACH Entry Hash (Last 10 Digits) &amp; 10-Line Blocking Factor</h1>
+      <p>The NACHA Entry Hash is the most common reason custom payroll scripts fail ODFI ingestion. Unlike cryptographic hashes, it is a pure integer sum of the first 8 digits of every Entry Detail's Receiving DFI routing number, truncated to the rightmost 10 digits whenever the sum exceeds <code>9,999,999,999</code>.</p>
+      <div class="seo-cta">
+        <a class="btn btn-primary" href="/?tab=audit">Verify Entry Hash in Tab 1</a>
+        <a class="btn" href="/csv-to-nacha-ach-generator/">Auto-Build Balanced .ach File</a>
+      </div>
+
+      <h2>Exact Entry Hash Rules (Batch Type 8 &amp; File Type 9)</h2>
+      <ul>
+        <li><strong>Use only the first 8 digits</strong> (columns 4-11 of each Record Type 6); omit the 9th ABA check digit in column 12.</li>
+        <li><strong>Exclude Type 7 Addenda records</strong> from the Entry Hash sum (Type 7 counts toward Entry/Addenda Count, never toward Entry Hash).</li>
+        <li><strong>Truncate overflow with modulo <code>10^10</code></strong>: When summing large payroll runs with &gt;100 entries, the sum exceeds 10 digits. Keep only the rightmost 10 digits (<code>BigInt(sum) % 10000000000n</code>, zero-padded to 10 chars).</li>
+        <li><strong>File Control Hash (Type 9, columns 22-31)</strong>: Sum all Batch Control Entry Hashes across the file and apply modulo <code>10^10</code> again.</li>
+      </ul>
+
+      <h2>10-Line Blocking Factor (94 x "9" Padding)</h2>
+      <p>NACHA files use Blocking Factor <code>10</code>. After Record Type 9 (File Control), append between <code>0</code> and <code>9</code> lines of ninety-four <code>9</code> characters so the total physical line count is an exact multiple of 10, and record <code>Block Count = totalLines / 10</code> in columns 8-13 of Record Type 9.</p>
+
+      <div class="disclaimer-box">
+        <strong>Independent Utility Notice:</strong> NACHASheet Local computes Entry Hashes and blocking counts locally in browser RAM using JavaScript <code>BigInt</code>. It is <strong>NOT a bank or ODFI transmitter</strong> and does not transmit ACH files.
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="/">Workbench Home</a>
+        <a href="/nacha-file-validator/">NACHA File Validator</a>
+        <a href="/csv-to-nacha-ach-generator/">CSV to NACHA Generator</a>
+        <a href="/aba-routing-number-checksum/">ABA Mod-10 Checksum</a>
+        <a href="/nacha-entry-hash-calculator/">Entry Hash Calculator</a>
+      </div>
+      <div>NACHASheet Local (nacha.deepfundai.com) &middot; Support: support@deepfundai.com &middot; 100% Local RAM, 0 Cookies.</div>
+    </div>
+  </footer>
+</body>
+</html>
